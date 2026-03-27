@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>녹는점 가상 실험실</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body { font-family: Arial; padding:20px; background:#f4f4f4; }
+h1 { text-align:center; }
+
+#controls { text-align:center; margin-bottom:20px; }
+button { padding:8px 15px; margin:5px; font-size:14px; }
+
+#container {
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  align-items:center;
+}
+
+canvas { background:white; border:1px solid #ccc; }
+
+#beaker {
+  width:220px;
+  height:320px;
+  border:4px solid black;
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+  background:#e6f7ff;
+}
+
+.particle {
+  position:absolute;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+}
+
+#stateDisplay {
+  text-align:center;
+  font-weight:bold;
+  margin-top:15px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>녹는점 가상 실험실</h1>
+
+<div id="controls">
+<select id="substance">
+  <option value="water">물</option>
+  <option value="lauric">로르산</option>
+  <option value="palmitic">팔미트산</option>
+</select>
+
+<button onclick="startExperiment()">가열 시작</button>
+<button onclick="pauseExperiment()">측정 멈춤</button>
+<button onclick="resumeExperiment()">다시 시작</button>
+<button onclick="resetExperiment()">초기화</button>
+</div>
+
+<div id="container">
+<canvas id="tempChart" width="600" height="400"></canvas>
+<div id="beaker"></div>
+</div>
+
+<div id="stateDisplay">상태: 고체</div>
+
+<script>
+const substances = {
+  water:{name:"물", melting:0},
+  lauric:{name:"로르산", melting:44},
+  palmitic:{name:"팔미트산", melting:63}
+};
+
+let chart;
+let timer=null;
+
+let time=0;
+let temperature=-20;
+
+let isMelting=false;
+let meltingCount=0;
+const MELTING_DURATION=3; // 3칸 × 3분 = 9분
+
+let timeData=[], tempData=[];
+
+function startExperiment(){
+  resetData();
+  runExperiment();
+}
+
+function runExperiment(){
+  const substance=substances[document.getElementById("substance").value];
+
+  if(timer) return;
+
+  timer=setInterval(()=>{
+
+    time+=3;
+
+    // 🔥 가열 로직
+    if(temperature < substance.melting && !isMelting){
+      temperature+=2;
+    }
+    else if(temperature >= substance.melting && !isMelting){
+      isMelting=true;
+      meltingCount=0;
+      temperature=substance.melting;
+    }
+    else if(isMelting && meltingCount < MELTING_DURATION){
+      meltingCount++;
+      temperature=substance.melting;
+    }
+    else if(isMelting && meltingCount >= MELTING_DURATION){
+      isMelting=false;
+      temperature+=2;
+    }
+    else{
+      temperature+=2;
+    }
+
+    updateState(substance);
+    updateGraph(substance);
+
+  },500);
+}
+
+function pauseExperiment(){
+  clearInterval(timer);
+  timer=null;
+}
+
+function resumeExperiment(){
+  if(!timer){
+    runExperiment();
+  }
+}
+
+function updateState(substance){
+
+  let state;
+
+  if(temperature < substance.melting){
+    state="고체";
+    createParticles("solid");
+  }
+  else if(isMelting){
+    state="고체 + 액체";
+    createParticles("mixed");
+  }
+  else{
+    state="액체";
+    createParticles("liquid");
+  }
+
+  document.getElementById("stateDisplay").innerText="상태: "+state;
+}
+
+function createParticles(type){
+
+  const beaker=document.getElementById("beaker");
+  beaker.innerHTML="";
+
+  for(let i=0;i<25;i++){
+    let p=document.createElement("div");
+    p.className="particle";
+
+    if(type==="solid"){
+      p.style.background="blue";
+      p.style.left=(20+(i%5)*30)+"px";
+      p.style.bottom=(20+Math.floor(i/5)*20)+"px";
+    }
+
+    if(type==="liquid"){
+      p.style.background="green";
+      p.style.left=Math.random()*180+"px";
+      p.style.bottom=Math.random()*150+"px";
+      animateParticle(p,1);
+    }
+
+    if(type==="mixed"){
+      p.style.background=i<12?"blue":"green";
+      p.style.left=Math.random()*180+"px";
+      p.style.bottom=Math.random()*150+"px";
+      animateParticle(p,1);
+    }
+
+    beaker.appendChild(p);
+  }
+}
+
+function animateParticle(p,speed){
+  setInterval(()=>{
+    let x=parseFloat(p.style.left);
+    let y=parseFloat(p.style.bottom);
+    p.style.left=(x+(Math.random()-0.5)*speed*5)+"px";
+    p.style.bottom=(y+(Math.random()-0.5)*speed*5)+"px";
+  },100);
+}
+
+function updateGraph(substance){
+
+  timeData.push(time);
+  tempData.push(temperature);
+
+  if(!chart){
+    const ctx=document.getElementById("tempChart").getContext("2d");
+    chart=new Chart(ctx,{
+      type:"line",
+      data:{
+        labels:timeData,
+        datasets:[{
+          label:substance.name+" 온도 변화",
+          data:tempData,
+          borderWidth:2,
+          tension:0
+        }]
+      },
+      options:{
+        responsive:false,
+        scales:{
+          x:{title:{display:true,text:"시간 (분)"}},
+          y:{min:-20,max:110,title:{display:true,text:"온도 (°C)"}}
+        }
+      }
+    });
+  }else{
+    chart.data.labels=[...timeData];
+    chart.data.datasets[0].data=[...tempData];
+    chart.update();
+  }
+}
+
+function resetData(){
+  clearInterval(timer);
+  timer=null;
+  time=0;
+  temperature=-20;
+  isMelting=false;
+  meltingCount=0;
+  timeData=[];
+  tempData=[];
+  if(chart){ chart.destroy(); chart=null; }
+  document.getElementById("beaker").innerHTML="";
+}
+
+function resetExperiment(){
+  resetData();
+  document.getElementById("stateDisplay").innerText="상태: 고체";
+}
+</script>
+
+</body>
+</html>
