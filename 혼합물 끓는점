@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>순물질과 혼합물 비교 가상 실험실</title>
+  <style>
+    :root {
+      --bg1: #eef5ff;
+      --bg2: #f8fbff;
+      --text: #213547;
+      --muted: #54697f;
+      --panel: #ffffff;
+      --panel-border: #dbe6f2;
+      --group-border: #e3edf7;
+      --card-border: #dfe9f4;
+      --water: #2f80ed;
+      --salt: #ff8a3d;
+      --brine: #8e44ad;
+      --danger: #eb5757;
+      --neutral: #7a8699;
+      --shadow: 0 8px 24px rgba(48, 78, 120, 0.08);
+      --font-stack: Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-stack);
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .container {
+      width: min(100%, 1440px);
+      margin: 0 auto;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        clamp(14px, 2vw, 24px)
+        max(20px, env(safe-area-inset-bottom));
+    }
+
+    .page-header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: clamp(15px, 1.6vw, 17px);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: clamp(16px, 2vw, 22px);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 12px 0;
+      font-size: clamp(20px, 2.4vw, 28px);
+      line-height: 1.3;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .group {
+      border: 1px solid var(--group-border);
+      background: #fbfdff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .group h3 {
+      margin: 0 0 10px 0;
+      font-size: clamp(17px, 1.9vw, 20px);
+      line-height: 1.35;
+    }
+
+    .radio-row,
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    label.option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid #d7e4f4;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 700;
+      user-select: none;
+      touch-action: manipulation;
+      transition:
+        transform 0.15s ease,
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    label.option.active {
+      border-color: var(--water);
+      background: #eef5ff;
+      box-shadow: 0 6px 16px rgba(47, 128, 237, 0.12);
+    }
+
+    label.option:hover {
+      transform: translateY(-1px);
+    }
+
+    input[type="radio"] {
+      accent-color: var(--water);
+      flex: 0 0 auto;
+    }
+
+    .button-row {
+      margin-top: 4px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      min-height: 48px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 6px 16px rgba(46, 80, 120, 0.10);
+      transition:
+        transform 0.15s ease,
+        opacity 0.15s ease,
+        filter 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    button:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button:focus-visible,
+    label.option:focus-within {
+      outline: 3px solid rgba(47, 128, 237, 0.25);
+      outline-offset: 2px;
+    }
+
+    .btn-start {
+      background: var(--water);
+      color: #ffffff;
+    }
+
+    .btn-stop {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      background: var(--neutral);
+      color: #ffffff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #edf5ff;
+      color: #245b9f;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .notice-list {
+      margin: 8px 0 0 20px;
+      padding: 0;
+      line-height: 1.7;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--card-border);
+      background: #f8fbff;
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 92px;
+    }
+
+    .mini-label {
+      display: block;
+      color: #5d738a;
+      font-size: 13px;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .mini-value {
+      font-size: clamp(18px, 2.1vw, 22px);
+      font-weight: 800;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .material-card {
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 260px;
+    }
+
+    .material-card h3 {
+      margin: 0 0 12px 0;
+      font-size: clamp(18px, 2.1vw, 22px);
+      line-height: 1.35;
+    }
+
+    .water-theme {
+      background: linear-gradient(180deg, #f8fcff 0%, #eef6ff 100%);
+    }
+
+    .salt-theme {
+      background: linear-gradient(180deg, #fffaf2 0%, #fff3e4 100%);
+    }
+
+    .brine-theme {
+      background: linear-gradient(180deg, #fbf7ff 0%, #f2e9ff 100%);
+    }
+
+    .material-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .big-temp {
+      font-size: clamp(32px, 4vw, 42px);
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: #173b67;
+      line-height: 1.1;
+    }
+
+    .phase-text {
+      font-size: clamp(15px, 1.75vw, 18px);
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 8px;
+      min-height: 3.2em;
+    }
+
+    .reference {
+      color: #5c7187;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .thermo {
+      position: relative;
+      width: 56px;
+      height: 190px;
+      border: 4px solid #4d6582;
+      border-radius: 30px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%);
+      justify-self: center;
+      flex-shrink: 0;
+    }
+
+    .thermo-fill {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      height: 30%;
+      border-radius: 20px;
+      transition: height 0.2s linear, background 0.2s linear;
+    }
+
+    .thermo-bulb {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      left: 50%;
+      bottom: -18px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 4px solid #4d6582;
+    }
+
+    .graph-guide {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin: 10px 0 14px 0;
+      padding: 12px 14px;
+      border: 1px solid #e2ebf6;
+      background: #fbfdff;
+      border-radius: 14px;
+    }
+
+    .guide-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #e1e9f4;
+      font-size: 14px;
+      font-weight: 700;
+      color: #35506a;
+      line-height: 1.4;
+    }
+
+    .swatch-line,
+    .swatch-dash {
+      display: inline-block;
+      width: 34px;
+      height: 0;
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .swatch-line-water {
+      border-top: 4px solid #2f80ed;
+    }
+
+    .swatch-line-salt {
+      border-top: 4px solid #ff8a3d;
+    }
+
+    .swatch-line-brine {
+      border-top: 4px solid #8e44ad;
+    }
+
+    .swatch-dash-water {
+      border-top: 3px dashed rgba(47, 128, 237, 0.7);
+    }
+
+    .swatch-dash-salt {
+      border-top: 3px dashed rgba(255, 138, 61, 0.75);
+    }
+
+    .swatch-dash-brine {
+      border-top: 3px dashed rgba(142, 68, 173, 0.75);
+    }
+
+    .swatch-dot-water {
+      background: #2f80ed;
+    }
+
+    .swatch-dot-salt {
+      background: #ff8a3d;
+    }
+
+    .swatch-dot-brine {
+      background: #8e44ad;
+    }
+
+    .graph-note {
+      font-size: 14px;
+      color: #5c7187;
+      line-height: 1.6;
+      margin: -2px 0 12px 0;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .curve-wrap {
+      height: clamp(340px, 42vw, 520px);
+    }
+
+    .point-wrap {
+      height: clamp(300px, 35vw, 440px);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 1px solid #dfe8f3;
+      border-radius: 16px;
+      background: #ffffff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    th, td {
+      border: 1px solid #dfe7f2;
+      padding: 12px;
+      text-align: center;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    th {
+      background: #edf5ff;
+    }
+
+    .footnote {
+      margin-top: 14px;
+      color: #5d7085;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1220px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 920px) {
+      .status-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 12px;
+      }
+
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .material-layout {
+        grid-template-columns: minmax(0, 1fr) 70px;
+      }
+
+      .thermo {
+        width: 50px;
+        height: 160px;
+      }
+
+      .graph-guide {
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .guide-item {
+        font-size: 13px;
+        padding: 6px 8px;
+      }
+
+      table {
+        min-width: 760px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      label.option,
+      button {
+        min-height: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>순물질과 혼합물의 끓는점·녹는점 비교 가상 실험실</h1>
+      <p class="subtitle">
+        물(순물질), 소금물(혼합물, 10% 가정), 진한 소금물(혼합물, 20% 가정)을 동시에 가열하거나 냉각하면서
+        시간에 따른 온도 변화를 비교해 보세요. 세 물질의 곡선을 한 그래프에서 함께 보며,
+        농도가 진해질수록 녹기 시작 온도와 끓기 시작 온도가 어떻게 달라지는지 확인할 수 있습니다.
+      </p>
+    </header>
+
+    <div class="top-grid">
+      <div class="panel">
+        <div class="group">
+          <h3>1. 실험 종류 선택</h3>
+          <div class="radio-row">
+            <label class="option active">
+              <input type="radio" name="mode" value="heating" checked>
+              가열 곡선 비교
+            </label>
+            <label class="option">
+              <input type="radio" name="mode" value="cooling">
+              냉각 곡선 비교
+            </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>2. 실험 조작</h3>
+          <div class="button-row">
+            <button class="btn-start" id="startBtn">실험 시작</button>
+            <button class="btn-stop" id="stopBtn">정지</button>
+            <button class="btn-reset" id="resetBtn">초기화</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="badge">이번 확장 사항</div>
+          <ul class="notice-list">
+            <li>비교 대상을 <strong>물 / 10% 소금물 / 20% 진한 소금물</strong>의 3종으로 확장했습니다.</li>
+            <li>세 물질의 <strong>가열·냉각 곡선</strong>을 같은 그래프에서 동시에 비교할 수 있습니다.</li>
+            <li><strong>녹기 시작 온도와 끓기 시작 온도</strong>를 별도 비교 그래프와 표로 확인할 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="status-grid">
+          <div class="card">
+            <span class="mini-label">실험 종류</span>
+            <div class="mini-value" id="experimentLabel">가열 곡선 비교</div>
+          </div>
+          <div class="card">
+            <span class="mini-label">경과 시간</span>
+            <div class="mini-value" id="timeLabel">0.0 s</div>
+          </div>
+          <div class="card">
+            <span class="mini-label">실험 상태</span>
+            <div class="mini-value" id="runStateLabel">준비 완료</div>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="material-card water-theme">
+            <h3>물(순물질)</h3>
+            <div class="material-layout">
+              <div>
+                <div class="big-temp" id="waterTemp">-20.0°C</div>
+                <div class="phase-text" id="waterPhase">고체 상태로 가열 중</div>
+                <div class="reference">녹는점 0°C / 끓는점 100°C</div>
+              </div>
+              <div class="thermo">
+                <div class="thermo-fill" id="waterFill"></div>
+                <div class="thermo-bulb" id="waterBulb"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="material-card salt-theme">
+            <h3>소금물(혼합물, 10% 가정)</h3>
+            <div class="material-layout">
+              <div>
+                <div class="big-temp" id="saltTemp">-20.0°C</div>
+                <div class="phase-text" id="saltPhase">부분적으로 언 소금물 가열 중</div>
+                <div class="reference">녹기 시작 약 -6.4°C / 끓기 시작 약 101.7°C</div>
+              </div>
+              <div class="thermo">
+                <div class="thermo-fill" id="saltFill"></div>
+                <div class="thermo-bulb" id="saltBulb"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="material-card brine-theme">
+            <h3>진한 소금물(혼합물, 20% 가정)</h3>
+            <div class="material-layout">
+              <div>
+                <div class="big-temp" id="brineTemp">-20.0°C</div>
+                <div class="phase-text" id="brinePhase">부분적으로 언 진한 소금물 가열 중</div>
+                <div class="reference">녹기 시작 약 -16.0°C / 끓기 시작 약 103.5°C</div>
+              </div>
+              <div class="thermo">
+                <div class="thermo-fill" id="brineFill"></div>
+                <div class="thermo-bulb" id="brineBulb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">가열·냉각 곡선 비교 그래프</h2>
+      <div class="graph-guide">
+        <div class="guide-item"><span class="swatch-line swatch-line-water"></span> 물 곡선</div>
+        <div class="guide-item"><span class="swatch-line swatch-line-salt"></span> 10% 소금물 곡선</div>
+        <div class="guide-item"><span class="swatch-line swatch-line-brine"></span> 20% 소금물 곡선</div>
+        <div class="guide-item"><span class="swatch-dash swatch-dash-water"></span> 물 기준선 (0°C / 100°C)</div>
+        <div class="guide-item"><span class="swatch-dash swatch-dash-salt"></span> 10% 기준선 (-6.4°C / 101.7°C)</div>
+        <div class="guide-item"><span class="swatch-dash swatch-dash-brine"></span> 20% 기준선 (-16.0°C / 103.5°C)</div>
+      </div>
+      <p class="graph-note">
+        세 물질의 곡선을 한 번에 비교할 수 있도록 그래프를 3선 비교 형태로 확장했습니다.
+      </p>
+      <div class="canvas-wrap curve-wrap">
+        <canvas id="curveGraph" aria-label="가열 및 냉각 곡선 비교 그래프"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">녹는점·끓는점 바로 비교 그래프</h2>
+      <div class="graph-guide">
+        <div class="guide-item"><span class="swatch-dot swatch-dot-water"></span> 물(순물질)</div>
+        <div class="guide-item"><span class="swatch-dot swatch-dot-salt"></span> 소금물(10%)</div>
+        <div class="guide-item"><span class="swatch-dot swatch-dot-brine"></span> 진한 소금물(20%)</div>
+      </div>
+      <div class="canvas-wrap point-wrap">
+        <canvas id="pointGraph" aria-label="녹는점과 끓는점 비교 그래프"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">비교표</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>물질</th>
+              <th>녹는점 / 녹기 시작</th>
+              <th>끓는점 / 끓기 시작</th>
+              <th>그래프 특징</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>물(순물질)</td>
+              <td>0°C</td>
+              <td>100°C</td>
+              <td>녹는 동안과 끓는 동안 온도가 일정하게 유지됨</td>
+            </tr>
+            <tr>
+              <td>소금물(혼합물, 10% 가정)</td>
+              <td>약 -6.4°C부터</td>
+              <td>약 101.7°C부터</td>
+              <td>혼합물이라 상변화 중에도 온도가 조금씩 변함</td>
+            </tr>
+            <tr>
+              <td>진한 소금물(혼합물, 20% 가정)</td>
+              <td>약 -16.0°C부터</td>
+              <td>약 103.5°C부터</td>
+              <td>농도가 더 높아지면서 녹기 시작 온도는 더 낮아지고, 끓기 시작 온도는 더 높아지도록 모델링함</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="footnote">
+        ※ 이 프로그램은 교육용 모델입니다. 소금물은 질량비 10% NaCl 수용액과 20% NaCl 수용액을 가정했습니다.
+        실제 실험에서는 농도, 압력, 용질 조성에 따라 값이 달라질 수 있습니다.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const FONT_STACK = 'Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif';
+
+    // =========================
+    // 교육용 실험 설정
+    // =========================
+    // 사실: 기존 코드도 "10% 가정"과 "교육용 모델"을 사용하고 있었습니다.
+    // 출처: 사용자가 제공한 원본 HTML의 profiles.saltwater 및 하단 각주.
+    //
+    // 아래의 20% 진한 소금물 값은 같은 방식의 교육용 비교 모델입니다.
+    // 즉, -16.0°C와 103.5°C는 수업용 비교를 위한 단순화 가정값입니다.
+
+    const materials = {
+      water: {
+        shortLabel: "물",
+        endLabel: "물",
+        endCompact: "물",
+        domPrefix: "water",
+        color: "#2f80ed",
+        refColor: "rgba(47, 128, 237, 0.45)",
+        thermFill: "linear-gradient(180deg, #8fd3ff 0%, #2176ff 100%)",
+        bulbColor: "#2176ff",
+        refs: {
+          melt: 0,
+          boil: 100
+        },
+        heating: [
+          { duration: 22, from: -20, to: 0, phase: "고체 상태로 가열 중" },
+          { duration: 18, from: 0, to: 0, phase: "녹는 중(녹는점 0°C)" },
+          { duration: 55, from: 0, to: 100, phase: "액체 상태로 가열 중" },
+          { duration: 20, from: 100, to: 100, phase: "끓는 중(끓는점 100°C)" },
+          { duration: 16, from: 100, to: 110, phase: "기체 상태로 가열 중" }
+        ],
+        cooling: [
+          { duration: 16, from: 110, to: 100, phase: "기체 상태로 냉각 중" },
+          { duration: 20, from: 100, to: 100, phase: "응결 중(100°C)" },
+          { duration: 55, from: 100, to: 0, phase: "액체 상태로 냉각 중" },
+          { duration: 18, from: 0, to: 0, phase: "어는 중(0°C)" },
+          { duration: 22, from: 0, to: -20, phase: "고체 상태로 냉각 중" }
+        ]
+      },
+
+      salt10: {
+        shortLabel: "10% 소금물",
+        endLabel: "10% 소금물",
+        endCompact: "10%",
+        domPrefix: "salt",
+        color: "#ff8a3d",
+        refColor: "rgba(255, 138, 61, 0.50)",
+        thermFill: "linear-gradient(180deg, #ffd08a 0%, #ff8a3d 100%)",
+        bulbColor: "#ff8a3d",
+        refs: {
+          melt: -6.4,
+          boil: 101.7
+        },
+        heating: [
+          { duration: 22, from: -20, to: -6.4, phase: "부분적으로 언 소금물 가열 중" },
+          { duration: 18, from: -6.4, to: -2.0, phase: "녹는 중(혼합물이라 온도가 조금씩 변함)" },
+          { duration: 55, from: -2.0, to: 101.7, phase: "액체 소금물 가열 중" },
+          { duration: 22, from: 101.7, to: 103.5, phase: "끓는 중(혼합물이라 온도가 조금씩 변함)" },
+          { duration: 14, from: 103.5, to: 110, phase: "기체 상태로 가열 중" }
+        ],
+        cooling: [
+          { duration: 14, from: 110, to: 103.5, phase: "기체 상태로 냉각 중" },
+          { duration: 22, from: 103.5, to: 101.7, phase: "응결 중(혼합물이라 온도가 조금씩 변함)" },
+          { duration: 55, from: 101.7, to: -2.0, phase: "액체 소금물 냉각 중" },
+          { duration: 18, from: -2.0, to: -6.4, phase: "어는 중(혼합물이라 온도가 조금씩 변함)" },
+          { duration: 22, from: -6.4, to: -20, phase: "부분적으로 언 소금물 냉각 중" }
+        ]
+      },
+
+      brine20: {
+        shortLabel: "20% 소금물",
+        endLabel: "20% 소금물",
+        endCompact: "20%",
+        domPrefix: "brine",
+        color: "#8e44ad",
+        refColor: "rgba(142, 68, 173, 0.50)",
+        thermFill: "linear-gradient(180deg, #e6c8ff 0%, #8e44ad 100%)",
+        bulbColor: "#8e44ad",
+        refs: {
+          melt: -16.0,
+          boil: 103.5
+        },
+        heating: [
+          { duration: 20, from: -20, to: -16.0, phase: "부분적으로 언 진한 소금물 가열 중" },
+          { duration: 22, from: -16.0, to: -8.0, phase: "녹는 중(더 진한 혼합물이라 온도가 조금씩 변함)" },
+          { duration: 53, from: -8.0, to: 103.5, phase: "액체 상태의 진한 소금물 가열 중" },
+          { duration: 22, from: 103.5, to: 106.0, phase: "끓는 중(더 진한 혼합물이라 온도가 조금씩 변함)" },
+          { duration: 14, from: 106.0, to: 110, phase: "기체 상태로 가열 중" }
+        ],
+        cooling: [
+          { duration: 14, from: 110, to: 106.0, phase: "기체 상태로 냉각 중" },
+          { duration: 22, from: 106.0, to: 103.5, phase: "응결 중(더 진한 혼합물이라 온도가 조금씩 변함)" },
+          { duration: 53, from: 103.5, to: -8.0, phase: "액체 상태의 진한 소금물 냉각 중" },
+          { duration: 22, from: -8.0, to: -16.0, phase: "어는 중(더 진한 혼합물이라 온도가 조금씩 변함)" },
+          { duration: 20, from: -16.0, to: -20, phase: "부분적으로 언 진한 소금물 냉각 중" }
+        ]
+      }
+    };
+
+    const materialKeys = ["water", "salt10", "brine20"];
+
+    const curveCanvas = document.getElementById("curveGraph");
+    const curveCtx = curveCanvas.getContext("2d");
+
+    const pointCanvas = document.getElementById("pointGraph");
+    const pointCtx = pointCanvas.getContext("2d");
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const yMin = -25;
+    const yMax = 115;
+    const tickSeconds = 0.5;
+    const intervalMs = 100;
+
+    let running = false;
+    let timer = null;
+    let currentTime = 0;
+    let resizeTimer = null;
+
+    let dataPoints = {};
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function getMode() {
+      return document.querySelector('input[name="mode"]:checked').value;
+    }
+
+    function getSegments(materialKey) {
+      return materials[materialKey][getMode()];
+    }
+
+    function getDurationFor(materialKey) {
+      return getSegments(materialKey).reduce((sum, seg) => sum + seg.duration, 0);
+    }
+
+    function getTotalDuration() {
+      return Math.max(...materialKeys.map(getDurationFor));
+    }
+
+    function getStateAtTime(materialKey, time) {
+      const segments = getSegments(materialKey);
+      let elapsed = 0;
+
+      for (const seg of segments) {
+        const start = elapsed;
+        const end = elapsed + seg.duration;
+
+        if (time <= end) {
+          const ratio = seg.duration === 0 ? 1 : (time - start) / seg.duration;
+          const p = Math.max(0, Math.min(1, ratio));
+          const temp = seg.from + (seg.to - seg.from) * p;
+
+          return {
+            temp,
+            phase: seg.phase,
+            done: false
+          };
+        }
+
+        elapsed = end;
+      }
+
+      const last = segments[segments.length - 1];
+      return {
+        temp: last.to,
+        phase: "실험이 끝났습니다.",
+        done: true
+      };
+    }
+
+    function formatTemp(value) {
+      return value.toFixed(1) + "°C";
+    }
+
+    function updateRunState(text) {
+      document.getElementById("runStateLabel").textContent = text;
+    }
+
+    function syncOptionStyles() {
+      document.querySelectorAll("label.option").forEach(label => {
+        const input = label.querySelector('input[type="radio"]');
+        label.classList.toggle("active", !!input && input.checked);
+      });
+    }
+
+    function updateControlButtons() {
+      startBtn.disabled = running;
+      stopBtn.disabled = !running;
+      resetBtn.disabled = !running && currentTime === 0;
+    }
+
+    function updateThermometer(materialKey, temp) {
+      const cfg = materials[materialKey];
+      const fill = document.getElementById(cfg.domPrefix + "Fill");
+      const bulb = document.getElementById(cfg.domPrefix + "Bulb");
+
+      const ratio = (temp - yMin) / (yMax - yMin);
+      const percent = clamp(ratio, 0, 1) * 100;
+
+      fill.style.height = percent + "%";
+      fill.style.background = cfg.thermFill;
+      bulb.style.background = cfg.bulbColor;
+    }
+
+    function updateStatus(states) {
+      document.getElementById("experimentLabel").textContent =
+        getMode() === "heating" ? "가열 곡선 비교" : "냉각 곡선 비교";
+
+      document.getElementById("timeLabel").textContent = currentTime.toFixed(1) + " s";
+
+      materialKeys.forEach(key => {
+        const cfg = materials[key];
+        const state = states[key];
+
+        document.getElementById(cfg.domPrefix + "Temp").textContent = formatTemp(state.temp);
+        document.getElementById(cfg.domPrefix + "Phase").textContent = state.phase;
+        updateThermometer(key, state.temp);
+      });
+    }
+
+    function initializeSimulation() {
+      currentTime = 0;
+      dataPoints = {};
+
+      const states = {};
+
+      materialKeys.forEach(key => {
+        const state = getStateAtTime(key, 0);
+        states[key] = state;
+        dataPoints[key] = [{ time: 0, temp: state.temp }];
+      });
+
+      updateStatus(states);
+      drawCurveGraph();
+      drawPointGraph();
+      updateRunState("준비 완료");
+      syncOptionStyles();
+      updateControlButtons();
+    }
+
+    function startSimulation() {
+      if (running) return;
+
+      if (currentTime >= getTotalDuration()) {
+        initializeSimulation();
+      }
+
+      running = true;
+      updateRunState("실험 진행 중");
+      updateControlButtons();
+      timer = setInterval(stepSimulation, intervalMs);
+    }
+
+    function stopSimulation(manual = true) {
+      running = false;
+
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      if (manual) {
+        updateRunState("정지됨");
+      }
+
+      updateControlButtons();
+    }
+
+    function resetSimulation() {
+      stopSimulation(false);
+      initializeSimulation();
+    }
+
+    function stepSimulation() {
+      const total = getTotalDuration();
+      currentTime = Math.min(total, currentTime + tickSeconds);
+
+      const states = {};
+
+      materialKeys.forEach(key => {
+        const state = getStateAtTime(key, currentTime);
+        states[key] = state;
+        dataPoints[key].push({ time: currentTime, temp: state.temp });
+      });
+
+      updateStatus(states);
+      drawCurveGraph();
+
+      if (currentTime >= total) {
+        stopSimulation(false);
+        updateRunState("실험 완료");
+
+        materialKeys.forEach(key => {
+          const cfg = materials[key];
+          document.getElementById(cfg.domPrefix + "Phase").textContent =
+            "실험이 끝났습니다. 초기화하거나 다시 시작해 보세요.";
+        });
+
+        updateControlButtons();
+      }
+    }
+
+    function getDpr() {
+      return Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    }
+
+    function prepareCanvas(canvas, ctx) {
+      const dpr = getDpr();
+      const rect = canvas.getBoundingClientRect();
+
+      const displayWidth = Math.max(240, Math.round(rect.width));
+      const displayHeight = Math.max(200, Math.round(rect.height));
+
+      const renderWidth = Math.round(displayWidth * dpr);
+      const renderHeight = Math.round(displayHeight * dpr);
+
+      if (canvas.width !== renderWidth || canvas.height !== renderHeight) {
+        canvas.width = renderWidth;
+        canvas.height = renderHeight;
+      }
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      return { w: displayWidth, h: displayHeight };
+    }
+
+    function getNiceXStep(maxValue, innerW) {
+      const targetTicks = Math.max(4, Math.floor(innerW / 90));
+      const rough = maxValue / targetTicks;
+      const candidates = [5, 10, 20, 25, 50];
+      return candidates.find(step => rough <= step) || 50;
+    }
+
+    function drawCurveGraph() {
+      const ctx = curveCtx;
+      const canvasInfo = prepareCanvas(curveCanvas, ctx);
+      const w = canvasInfo.w;
+      const h = canvasInfo.h;
+
+      const compact = w < 720;
+      const pad = {
+        left: compact ? 58 : 72,
+        right: compact ? 18 : 34,
+        top: compact ? 46 : 48,
+        bottom: compact ? 54 : 58
+      };
+
+      const innerW = w - pad.left - pad.right;
+      const innerH = h - pad.top - pad.bottom;
+      const xMax = Math.max(140, getTotalDuration() + 6);
+
+      function toX(t) {
+        return pad.left + (t / xMax) * innerW;
+      }
+
+      function toY(temp) {
+        return h - pad.bottom - ((temp - yMin) / (yMax - yMin)) * innerH;
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      const title = compact
+        ? (getMode() === "heating" ? "가열 곡선: 물 · 10% · 20%" : "냉각 곡선: 물 · 10% · 20%")
+        : (getMode() === "heating"
+          ? "가열 곡선 비교: 물 · 10% 소금물 · 20% 소금물"
+          : "냉각 곡선 비교: 물 · 10% 소금물 · 20% 소금물");
+
+      ctx.fillStyle = "#223548";
+      ctx.font = `bold ${compact ? 16 : 22}px ${FONT_STACK}`;
+      ctx.textAlign = "center";
+      ctx.fillText(title, w / 2, compact ? 30 : 32);
+
+      materialKeys.forEach(key => {
+        drawSoftRefLine(ctx, toY(materials[key].refs.melt), materials[key].refColor, w, pad);
+        drawSoftRefLine(ctx, toY(materials[key].refs.boil), materials[key].refColor, w, pad);
+      });
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#e7eef7";
+      ctx.fillStyle = "#60758c";
+      ctx.font = `${compact ? 11 : 12}px ${FONT_STACK}`;
+      ctx.textAlign = "right";
+
+      for (let temp = -20; temp <= 110; temp += 20) {
+        const y = toY(temp);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(temp + "°C", pad.left - 10, y + 4);
+      }
+
+      ctx.textAlign = "center";
+      const xStep = getNiceXStep(xMax, innerW);
+
+      for (let t = 0; t <= xMax; t += xStep) {
+        const x = toX(t);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, h - pad.bottom);
+        ctx.stroke();
+        ctx.fillText(String(t), x, h - pad.bottom + (compact ? 18 : 22));
+      }
+
+      ctx.strokeStyle = "#41566d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, h - pad.bottom);
+      ctx.lineTo(w - pad.right, h - pad.bottom);
+      ctx.stroke();
+
+      ctx.fillStyle = "#223548";
+      ctx.font = `bold ${compact ? 13 : 14}px ${FONT_STACK}`;
+      ctx.textAlign = "center";
+      ctx.fillText("시간 (s)", w / 2, h - 14);
+
+      ctx.save();
+      ctx.translate(22, h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillText("온도 (°C)", 0, 0);
+      ctx.restore();
+
+      materialKeys.forEach(key => {
+        drawSeries(ctx, dataPoints[key], materials[key].color, toX, toY, compact ? 3 : 4);
+      });
+
+      const endOffsets = compact
+        ? {
+            water: { dx: -24, dy: -20 },
+            salt10: { dx: -8, dy: 18 },
+            brine20: { dx: -54, dy: 40 }
+          }
+        : {
+            water: { dx: -34, dy: -20 },
+            salt10: { dx: -10, dy: 18 },
+            brine20: { dx: -78, dy: 42 }
+          };
+
+      materialKeys.forEach(key => {
+        drawEndLabel(
+          ctx,
+          dataPoints[key],
+          compact ? materials[key].endCompact : materials[key].endLabel,
+          materials[key].color,
+          toX,
+          toY,
+          pad,
+          { w, h },
+          compact,
+          endOffsets[key]
+        );
+      });
+    }
+
+    function drawSoftRefLine(ctx, y, color, width, pad) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(width - pad.right, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawSeries(ctx, points, color, toX, toY, lineWidth) {
+      if (!points || points.length === 0) return;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.lineWidth = lineWidth;
+      ctx.strokeStyle = color;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      points.forEach((point, index) => {
+        const x = toX(point.time);
+        const y = toY(point.temp);
+
+        if (index === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEndLabel(ctx, points, label, color, toX, toY, pad, bounds, compact, offset) {
+      if (!points || points.length === 0) return;
+
+      const last = points[points.length - 1];
+      const actualX = toX(last.time);
+      const actualY = toY(last.temp);
+
+      const markerX = clamp(actualX + (offset?.dx || 0), pad.left + 14, bounds.w - pad.right - 14);
+      const markerY = clamp(actualY + (offset?.dy || 0), pad.top + 14, bounds.h - pad.bottom - 14);
+
+      ctx.save();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(actualX, actualY);
+      ctx.lineTo(markerX, markerY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.fillStyle = color;
+      ctx.arc(markerX, markerY, compact ? 4.5 : 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.font = `bold ${compact ? 11 : 13}px ${FONT_STACK}`;
+
+      const alignLeft = markerX < bounds.w * 0.55;
+      ctx.textAlign = alignLeft ? "left" : "right";
+      ctx.fillText(label, markerX + (alignLeft ? 8 : -8), markerY + 4);
+
+      ctx.restore();
+    }
+
+    function drawPointGraph() {
+      const ctx = pointCtx;
+      const canvasInfo = prepareCanvas(pointCanvas, ctx);
+      const w = canvasInfo.w;
+      const h = canvasInfo.h;
+
+      const compact = w < 720;
+      const pad = {
+        left: compact ? 58 : 72,
+        right: compact ? 18 : 36,
+        top: compact ? 48 : 54,
+        bottom: compact ? 72 : 86
+      };
+
+      const innerW = w - pad.left - pad.right;
+      const innerH = h - pad.top - pad.bottom;
+
+      const cmpMin = -22;
+      const cmpMax = 110;
+
+      function toY(value) {
+        return h - pad.bottom - ((value - cmpMin) / (cmpMax - cmpMin)) * innerH;
+      }
+
+      const categories = [
+        {
+          type: "melt",
+          center: pad.left + innerW * 0.28,
+          label1: "녹는점",
+          label2: "또는 녹기 시작",
+          note: "10% 6.4°C↓ / 20% 16.0°C↓"
+        },
+        {
+          type: "boil",
+          center: pad.left + innerW * 0.72,
+          label1: "끓는점",
+          label2: "또는 끓기 시작",
+          note: "10% 1.7°C↑ / 20% 3.5°C↑"
+        }
+      ];
+
+      const positions = compact ? [-36, 0, 36] : [-54, 0, 54];
+
+      const callouts = compact
+        ? {
+            melt: [{ dx: -16, dy: -18 }, { dx: 0, dy: 18 }, { dx: 22, dy: 34 }],
+            boil: [{ dx: -20, dy: -20 }, { dx: 0, dy: 18 }, { dx: 24, dy: -38 }]
+          }
+        : {
+            melt: [{ dx: -18, dy: -20 }, { dx: 0, dy: 18 }, { dx: 26, dy: 36 }],
+            boil: [{ dx: -24, dy: -22 }, { dx: 0, dy: 18 }, { dx: 28, dy: -42 }]
+          };
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#223548";
+      ctx.font = `bold ${compact ? 16 : 22}px ${FONT_STACK}`;
+      ctx.textAlign = "center";
+      ctx.fillText("녹는점·끓는점 바로 비교 그래프", w / 2, compact ? 30 : 32);
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#e7eef7";
+      ctx.fillStyle = "#60758c";
+      ctx.font = `${compact ? 11 : 12}px ${FONT_STACK}`;
+      ctx.textAlign = "right";
+
+      for (let temp = -20; temp <= 110; temp += 20) {
+        const y = toY(temp);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(temp + "°C", pad.left - 10, y + 4);
+      }
+
+      ctx.strokeStyle = "#41566d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, h - pad.bottom);
+      ctx.lineTo(w - pad.right, h - pad.bottom);
+      ctx.stroke();
+
+      ctx.fillStyle = "#223548";
+      ctx.font = `bold ${compact ? 13 : 14}px ${FONT_STACK}`;
+      ctx.textAlign = "center";
+      ctx.fillText("비교 항목", w / 2, h - 14);
+
+      ctx.save();
+      ctx.translate(22, h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("온도 (°C)", 0, 0);
+      ctx.restore();
+
+      categories.forEach((cat, index) => {
+        const bandWidth = compact
+          ? Math.min(190, innerW * 0.42)
+          : Math.min(270, innerW * 0.38);
+
+        const boxX = cat.center - bandWidth / 2;
+        const boxY = pad.top + 10;
+        const boxH = innerH - 10;
+
+        ctx.fillStyle = index === 0 ? "#f7fbff" : "#fffaf5";
+        ctx.fillRect(boxX, boxY, bandWidth, boxH);
+
+        ctx.strokeStyle = "#e4edf7";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxX, boxY, bandWidth, boxH);
+
+        const valueYs = [];
+
+        materialKeys.forEach((key, i) => {
+          const x = cat.center + positions[i];
+          const value = materials[key].refs[cat.type];
+          const y = toY(value);
+
+          valueYs.push(y);
+          drawLollipop(ctx, x, value, materials[key].color, toY, h - pad.bottom, compact);
+
+          drawCallout(ctx, {
+            anchorX: x,
+            anchorY: y,
+            text: value.toFixed(1) + "°C",
+            color: materials[key].color,
+            dx: callouts[cat.type][i].dx,
+            dy: callouts[cat.type][i].dy,
+            pad,
+            bounds: { w, h },
+            compact
+          });
+        });
+
+        const noteY = clamp(Math.min(...valueYs) - 24, pad.top + 18, h - pad.bottom - 40);
+        ctx.fillStyle = "#405a76";
+        ctx.font = `bold ${compact ? 10.5 : 12}px ${FONT_STACK}`;
+        ctx.textAlign = "center";
+        ctx.fillText(cat.note, cat.center, noteY);
+
+        ctx.fillStyle = "#223548";
+        ctx.font = `bold ${compact ? 13 : 15}px ${FONT_STACK}`;
+        ctx.fillText(cat.label1, cat.center, h - pad.bottom + 26);
+
+        ctx.font = `${compact ? 12 : 13}px ${FONT_STACK}`;
+        ctx.fillText(cat.label2, cat.center, h - pad.bottom + (compact ? 44 : 48));
+      });
+    }
+
+    function drawLollipop(ctx, x, value, color, toY, bottomY, compact) {
+      const y = toY(value);
+
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = compact ? 4 : 5;
+      ctx.moveTo(x, bottomY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.fillStyle = color;
+      ctx.arc(x, y, compact ? 6 : 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawCallout(ctx, options) {
+      const {
+        anchorX, anchorY, text, color, dx, dy, pad, bounds, compact
+      } = options;
+
+      ctx.save();
+
+      const fontSize = compact ? 11 : 12;
+      ctx.font = `bold ${fontSize}px ${FONT_STACK}`;
+
+      const textW = ctx.measureText(text).width;
+      const boxW = textW + 14;
+      const boxH = compact ? 22 : 24;
+
+      const centerX = clamp(
+        anchorX + dx,
+        pad.left + boxW / 2 + 6,
+        bounds.w - pad.right - boxW / 2 - 6
+      );
+
+      const centerY = clamp(
+        anchorY + dy,
+        pad.top + boxH / 2 + 6,
+        bounds.h - pad.bottom - boxH / 2 - 6
+      );
+
+      const left = centerX - boxW / 2;
+      const top = centerY - boxH / 2;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(anchorX, anchorY);
+      ctx.lineTo(centerX, centerY);
+      ctx.stroke();
+
+      drawRoundedRect(ctx, left, top, boxW, boxH, 10);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, centerX, centerY + 0.5);
+
+      ctx.restore();
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function scheduleRedraw() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        drawCurveGraph();
+        drawPointGraph();
+      }, 80);
+    }
+
+    startBtn.addEventListener("click", startSimulation);
+    stopBtn.addEventListener("click", () => stopSimulation(true));
+    resetBtn.addEventListener("click", resetSimulation);
+
+    document.querySelectorAll('input[name="mode"]').forEach(input => {
+      input.addEventListener("change", () => {
+        syncOptionStyles();
+        resetSimulation();
+      });
+    });
+
+    window.addEventListener("resize", scheduleRedraw);
+    window.addEventListener("orientationchange", scheduleRedraw);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleRedraw);
+    }
+
+    initializeSimulation();
+  </script>
+</body>
+</html>
